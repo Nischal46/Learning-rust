@@ -49,6 +49,16 @@ async fn main() {
         Ok(data) => println!("Response getting from db while deleting: {}", data),
         Err(_) => println!("Error occured while deleting of the data"),
     }
+
+    let update_of_customer = update_user(
+        &pool,
+        3,
+        UpdateDetail {
+            email: "solodev@gmail.com".to_owned(),
+            city: "dhapakhel-chautara".to_owned(),
+        },
+    )
+    .await;
 }
 
 //creating of the model for the user
@@ -111,4 +121,29 @@ async fn delete_customer(pool: &sqlx::PgPool, customer_id: i32) -> Result<String
         .execute(pool)
         .await?;
     Ok("data deleted successfully".to_owned())
+}
+
+#[derive(Debug)]
+struct UpdateDetail {
+    email: String,
+    city: String,
+}
+
+async fn update_user(
+    pool: &sqlx::PgPool,
+    customer_id: i32,
+    customer_details: UpdateDetail,
+) -> Result<String, sqlx::Error> {
+    println!(
+        "logging of the updating user decode payload: {:?}",
+        customer_details
+    );
+    sqlx::query("UPDATE FROM customers set email = $1, city = $2 where customer_id = $3")
+        .bind(customer_details.email)
+        .bind(customer_details.city)
+        .bind(customer_id)
+        .execute(pool)
+        .await?;
+
+    Ok("update the record successfully".to_owned())
 }
