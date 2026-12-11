@@ -1,52 +1,61 @@
-use std::convert::From;
-use std::fmt;
+struct Sheep {
+    naked: bool,
+    name: &'static str,
+}
+
+trait Animal {
+    fn new(name: &'static str) -> Self;
+
+    fn name(&self) -> &'static str;
+    fn noise(&self) -> &'static str;
+
+    fn talk(&self) {
+        println!("{} says {}", self.name(), self.noise());
+    }
+}
+
+impl Sheep {
+    fn is_naked(&self) -> bool {
+        self.naked
+    }
+
+    fn shear(&mut self) {
+        if self.is_naked() {
+            println!("{} is naked raw version animal", self.name);
+        } else {
+            println!("{} gets a haircut", self.name);
+            self.naked = true;
+        }
+    }
+}
+
+impl Animal for Sheep {
+    fn new(name: &'static str) -> Sheep {
+        Sheep {
+            name: name,
+            naked: false,
+        }
+    }
+
+    fn name(&self) -> &'static str {
+        self.name
+    }
+
+    fn noise(&self) -> &'static str {
+        if self.is_naked() { "myaaa" } else { "byaaa" }
+    }
+
+    // fn talk(&self) {
+    //     println!("Its override {} and {}", self.name, self.noise())
+    // }
+}
 
 fn main() {
-    //type annotated variables
-    let is_a_developer: bool = true;
-    let mut int32_num: i32 = 21321;
-    int32_num = 2142;
-    let mut my_tuple = (true, 1);
-    println!("Loggging of the my tuple: {:?}", my_tuple);
-    print!("After mutating the tuple");
-    my_tuple = (false, 0);
-    println!("Result: {:?}", my_tuple);
+    let mut dolly: Sheep = Animal::new("Dolly");
+    // TODO ^ Try removing the type annotations.
 
-    //working for making of short circuiting
-    println!("true and flase is {}", false && false);
-    println!("true or false is {}", false || true);
-    println!("no true is {}", !true);
-
-    let salary_increement = Salary::from(60000);
-
-    println!("final output of the salary: {:?}", salary_increement);
-
-    let circle = Cirlcle { radius: 7 };
-    println!("{}", circle.to_string());
-}
-
-#[derive(Debug)]
-struct Salary {
-    value: i64,
-}
-
-impl From<i64> for Salary {
-    fn from(item: i64) -> Self {
-        println!("Increment by 10000");
-
-        let increment = item + 10000;
-        Salary { value: increment }
-    }
-}
-
-//concept of converting into our own stringify
-
-struct Cirlcle {
-    radius: i32,
-}
-
-impl fmt::Display for Cirlcle {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "circle of radius is {}", self.radius)
-    }
+    dolly.talk();
+    dolly.shear();
+    dolly.talk();
+    dolly.shear();
 }
