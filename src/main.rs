@@ -7,9 +7,19 @@ fn clear_screen() {
     io::stdout().flush().unwrap()
 }
 
+#[derive(Debug, Clone, Copy)]
 enum Player {
     X,
     O,
+}
+
+impl Player {
+    fn to_char(self) -> char {
+        match self {
+            Player::X => 'X',
+            Player::O => 'O',
+        }
+    }
 }
 
 fn main() {
@@ -23,8 +33,7 @@ fn main() {
     loop {
         display_board(&mut board);
         let response = input();
-        make_move_in_board(&player, response, &mut board);
-        player = Player::O;
+        make_move_in_board(&mut player, response, &mut board);
     }
 }
 
@@ -56,10 +65,55 @@ fn display_board(board: &mut [[char; 3]; 3]) {
     }
 }
 
-fn make_move_in_board(player: &Player, response: i32, board: &mut [[char; 3]; 3]) {
+fn cell_already_occupied_or_not(
+    board: &mut [[char; 3]; 3],
+    row: usize,
+    col: usize,
+    player: &mut Player,
+) {
+    if board[row][col] != ' ' {
+        println!("Already occupied");
+    } else {
+        println!("Empty space occupied.");
+        let selected_player = player.to_char();
+        board[row][col] = selected_player;
+
+        *player = match player {
+            Player::X => Player::O,
+            Player::O => Player::X,
+        }
+    }
+}
+
+fn make_move_in_board(player: &mut Player, response: i32, board: &mut [[char; 3]; 3]) {
     match response {
-        1 => println!("user choose 1"),
-        2 => println!("user choose 2"),
+        1 => {
+            cell_already_occupied_or_not(board, 0, 0, player);
+        }
+        2 => {
+            cell_already_occupied_or_not(board, 0, 1, player);
+        }
+        3 => {
+            cell_already_occupied_or_not(board, 0, 2, player);
+        }
+        4 => {
+            cell_already_occupied_or_not(board, 1, 0, player);
+        }
+        5 => {
+            cell_already_occupied_or_not(board, 1, 1, player);
+        }
+        6 => {
+            cell_already_occupied_or_not(board, 1, 2, player);
+        }
+        7 => {
+            cell_already_occupied_or_not(board, 2, 0, player);
+        }
+        8 => {
+            cell_already_occupied_or_not(board, 2, 1, player);
+        }
+        9 => {
+            cell_already_occupied_or_not(board, 2, 2, player);
+        }
         _ => println!("user choose default"),
     }
 }
