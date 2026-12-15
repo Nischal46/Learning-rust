@@ -1,46 +1,5 @@
-use std::io::{self, Write};
-
-fn main() {
-    let mut play_board = [[' ', ' ', ' '], [' ', ' ', ' '], [' ', ' ', ' ']];
-
-    let mut player = Player::X;
-
-    loop {
-        board(&mut play_board);
-        println!("Turn for player {:?}", player);
-        println!("Please enter a input: ");
-        let response = taking_user_input();
-
-        place_choice_in_board(response, Some(player));
-
-        player = Player::O;
-
-        clear_screen();
-    }
-}
-
-#[derive(Debug)]
-enum Player {
-    X,
-    O,
-}
-
-fn board(board: &mut [[char; 3]; 3]) {
-    println!("\n=========== TIC-TAC-TOE =============\n");
-    for n in board.iter() {
-        println!("{:?}", n);
-    }
-}
-
-fn place_choice_in_board(choice: i32, player: Option<Player>) {}
-
-fn check_availablity_or_not(board: &[[char; 3]; 3], row: usize, col: usize) {
-    if board[row][col] != ' ' {
-        println!("space already occupied. Please select another");
-    } else {
-        println!("Available space");
-    }
-}
+use std::io::Write;
+use std::io::{self, Error};
 
 //for clearing of the screen
 fn clear_screen() {
@@ -48,23 +7,59 @@ fn clear_screen() {
     io::stdout().flush().unwrap()
 }
 
-fn taking_user_input() -> i32 {
-    let mut input = String::new();
-    io::stdin().read_line(&mut input).expect("Expected input");
+enum Player {
+    X,
+    O,
+}
 
-    match input.trim().parse::<i32>() {
+fn main() {
+    println!("This is the starting point of the app");
+    // need for board, userinput validation for number only
+
+    let mut board = [['X', ' ', ' '], [' ', ' ', ' '], [' ', ' ', ' ']];
+
+    let mut player = Player::X;
+
+    loop {
+        display_board(&mut board);
+        let response = input();
+        make_move_in_board(&player, response, &mut board);
+        player = Player::O;
+    }
+}
+
+fn input() -> i32 {
+    let mut user_input = String::new();
+    io::stdin()
+        .read_line(&mut user_input)
+        .expect("Expect a input");
+
+    match user_input.trim().parse::<i32>() {
         Ok(data) => {
-            if data <= 0 || data >= 10 {
-                println!("Please enter number between the range of 1 to 9");
-                taking_user_input()
+            if data < 0 || data > 10 {
+                println!("Please type input within range of 1 to 9");
+                input()
             } else {
                 return data;
             }
         }
-        Err(resp) => {
-            println!("Please enter a number not string {}", resp);
-            print!("Try again");
-            taking_user_input()
+        Err(response) => input(),
+    }
+}
+
+fn display_board(board: &mut [[char; 3]; 3]) {
+    for piece in board.iter() {
+        for slot in piece.iter() {
+            print!(" | {} | ", slot);
         }
+        println!("");
+    }
+}
+
+fn make_move_in_board(player: &Player, response: i32, board: &mut [[char; 3]; 3]) {
+    match response {
+        1 => println!("user choose 1"),
+        2 => println!("user choose 2"),
+        _ => println!("user choose default"),
     }
 }
