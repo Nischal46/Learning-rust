@@ -1,43 +1,12 @@
 use ratatui::{
     DefaultTerminal, Frame,
+    layout::{Constraint, Layout, Rect},
     style::Stylize,
-    widgets::{Block, Paragraph},
+    text::{Line, Span},
+    widgets::Block,
 };
 
-#[derive(Debug)]
-struct ProductInventory {
-    data: Vec<Option<Product>>,
-}
-
-#[derive(Debug)]
-struct Product {
-    title: String,
-    description: String,
-    quantity: i32,
-    brand: String,
-}
-
-fn admin_portal() {
-    let ascii_bytes = b"Its Rust time";
-    let ascii_str = std::str::from_utf8(ascii_bytes).unwrap();
-    println!("{}", ascii_str);
-}
-
 fn main() -> color_eyre::Result<()> {
-    // let product1 = Product {
-    //     title: "Dell inspirion".to_string(),
-    //     description: "This is a sleek laptop".to_string(),
-    //     quantity: 1,
-    //     brand: "DELL".to_string(),
-    // };
-    //
-    // let mut inventory = ProductInventory { data: Vec::new() };
-    // inventory.data.push(Some(product1));
-    //
-    // println!("[Loging]: Product inventory: {:?}", inventory);
-    // admin_portal();
-    //
-
     color_eyre::install()?;
     ratatui::run(app)?;
     Ok(())
@@ -46,6 +15,11 @@ fn main() -> color_eyre::Result<()> {
 fn app(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
     loop {
         terminal.draw(render)?;
+
+        if crossterm::event::read()?.is_mouse() {
+            println!("mouse event noticed");
+        }
+
         if crossterm::event::read()?.is_key_press() {
             break Ok(());
         }
@@ -53,7 +27,22 @@ fn app(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
 }
 
 fn render(frame: &mut Frame) {
-    let span1 = "hello world".red();
-    // frame.render_widget("Rust dev", frame.area());
-    frame.render_widget(Paragraph::new(span1).block(Block::bordered()), frame.area());
+    let vertical = Layout::vertical([Constraint::Length(1), Constraint::Fill(1)]).spacing(1);
+    let horizontal =
+        Layout::horizontal([Constraint::Percentage(30), Constraint::Percentage(70)]).spacing(1);
+
+    let [top, main] = frame.area().layout(&vertical);
+    let [left, _right] = main.layout(&horizontal);
+
+    let title = Line::from_iter([
+        Span::from("Nischal typing rust").bold(),
+        Span::from(" (press q to quit) "),
+    ]);
+
+    frame.render_widget(title.centered(), top);
+
+    let block1 = Block::bordered().title("Border block");
+    let block2 = Block::bordered().title("Next Border");
+    frame.render_widget(block1, left);
+    frame.render_widget(block2, _right);
 }
