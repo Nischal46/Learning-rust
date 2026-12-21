@@ -1,9 +1,10 @@
+use crossterm::style::Color;
 use ratatui::{
     DefaultTerminal, Frame,
     layout::{Constraint, Layout, Rect},
     style::Stylize,
     text::{Line, Span},
-    widgets::Block,
+    widgets::{Block, List, ListState},
 };
 
 fn main() -> color_eyre::Result<()> {
@@ -31,6 +32,8 @@ fn render(frame: &mut Frame) {
     let horizontal =
         Layout::horizontal([Constraint::Percentage(30), Constraint::Percentage(70)]).spacing(1);
 
+    let [first, second] = frame.area().layout(&horizontal);
+
     let [top, main] = frame.area().layout(&vertical);
     let [left, _right] = main.layout(&horizontal);
 
@@ -45,4 +48,22 @@ fn render(frame: &mut Frame) {
     let block2 = Block::bordered().title("Next Border");
     frame.render_widget(block1, left);
     frame.render_widget(block2, _right);
+
+    render_list(frame, second);
+}
+
+fn render_list(frame: &mut Frame, area: Rect) {
+    let items = [
+        "hello myself",
+        "coding",
+        "about list in ratatui",
+        "for terminal gui app",
+    ];
+
+    let list = List::new(items).direction(ratatui::widgets::ListDirection::TopToBottom);
+
+    let mut state = ListState::default();
+    state.select_first();
+
+    frame.render_stateful_widget(list, area, &mut state);
 }
